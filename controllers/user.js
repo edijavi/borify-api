@@ -122,8 +122,8 @@ function uploadImage(req, res) {
   var userId = req.params.id;
   var file_name = 'No subido...........';
 
-  if (req.files && req.files.image && req.files.image.path) {
-    file_name = path.basename(req.files.image.path);
+  if (req.file) {
+    file_name = req.file.filename;
     var file_ext = path.extname(file_name).slice(1).toLowerCase();
     
     if (file_ext == 'png' || file_ext == 'jpg' || file_ext == 'gif') {

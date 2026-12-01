@@ -9,7 +9,7 @@ if (!process.env.MONGODB_URI) {
 
 mongoose.Promise = global.Promise;
 mongoose.connect(process.env.MONGODB_URI,
-  { useNewUrlParser: true, useUnifiedTopology: true, useFindAndModify: false}, (err, res) => {
+  (err) => {
   if (err){
     throw err;
   }else{

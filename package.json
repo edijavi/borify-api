@@ -6,22 +6,18 @@
   "scripts": {
     "start": "node index.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon index.js"
+    "dev": "node --watch index.js"
   },
   "author": "Edison Lamar",
   "license": "MIT",
   "dependencies": {
     "bcrypt-nodejs": "0.0.3",
-    "body-parser": "^1.19.0",
-    "connect-multiparty": "^2.2.0",
-    "express": "^4.17.1",
+    "body-parser": "^1.20.9",
+    "express": "^4.22.3",
     "jwt-simple": "^0.5.6",
-    "moment": "^2.24.0",
-    "mongoose": "^5.9.7",
-    "mongoose-pagination": "^1.0.0"
-  },
-  "devDependencies": {
-    "nodemon": "^2.0.2"
+    "moment": "^2.31.0",
+    "mongoose": "^6.13.13",
+    "multer": "^2.5.0"
   },
   "packageManager": "pnpm@10.32.1"
 }

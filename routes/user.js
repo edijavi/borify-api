@@ -6,8 +6,7 @@ var UserController = require('../controllers/user');
 var api = express.Router();
 var md_auth = require('../middlewares/authenticated');
 
-var multipart = require('connect-multiparty');
-var md_upload = multipart({uploadDir: './uploads/users'});
+var md_upload = require('../middlewares/upload')('users', 'image', ['.png', '.jpg', '.gif']);
 
 api.get('/probando-controlador',md_auth.ensureAuth, UserController.pruebas);
 api.post('/register', UserController.saveUser);
