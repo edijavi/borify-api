@@ -1,7 +1,6 @@
 'use strict'
 var path = require('path');
 var fs = require('fs');
-var mongoosePaginate = require('mongoose-pagination');
 
 var Artist = require('../models/artist');
 var Album = require('../models/album');
@@ -29,32 +28,21 @@ function getArtist(req, res) {
   });
 }
 
-function getArtists(req, res) {
-  if (req.params.page) {
-    var page = req.params.page;
-  } else {
-    var page = 1;
+async function getArtists(req, res) {
+  const page = Number(req.params.page || 1);
+  const itemsPerPage = 3;
+  if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(page * itemsPerPage)) {
+    return res.status(400).send({mesage: 'Página no válida'});
   }
-  var itemsPerPage = 3;
-
-  Artist.find().sort('name').paginate(page, itemsPerPage, function (err, artists, total) {
-    if (err) {
-      res.status(500).send({
-        mesage: 'Error en la peticion'
-      });
-    } else {
-      if (!artists) {
-        res.status(404).send({
-          mesage: 'No hay artistas!!!'
-        });
-      } else {
-        return res.status(200).send({
-          total_items: total,
-          artists: artists
-        });
-      }
-    }
-  });
+  try {
+    const [artists, total] = await Promise.all([
+      Artist.find().sort('name').skip((page - 1) * itemsPerPage).limit(itemsPerPage),
+      Artist.countDocuments()
+    ]);
+    return res.status(200).send({total_items: total, artists});
+  } catch (error) {
+    return res.status(500).send({mesage: 'Error en la peticion'});
+  }
 }
 
 function saveArtist(req, res) {
@@ -165,10 +153,8 @@ function uploadImage(req, res) {
   var artistId = req.params.id;
   var file_name = 'No subido...';
 
-  if (req.files) {
-    var file_path = req.files.image.path;
-    var file_split = file_path.split('\\');
-    var file_name = file_split[2];
+  if (req.file) {
+    file_name = req.file.filename;
 
     var ext_split = file_name.split('\.');
     var file_ext = ext_split[1];
