@@ -4,13 +4,13 @@
   "description": "Proyecto de API Rest",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon index.js"
   },
   "author": "Edison Lamar",
   "license": "MIT",
   "dependencies": {
-    "bcrypt": "^4.0.1",
     "bcrypt-nodejs": "0.0.3",
     "body-parser": "^1.19.0",
     "connect-multiparty": "^2.2.0",
@@ -22,5 +22,6 @@
   },
   "devDependencies": {
     "nodemon": "^2.0.2"
-  }
+  },
+  "packageManager": "pnpm@10.32.1"
 }

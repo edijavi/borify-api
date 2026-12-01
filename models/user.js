@@ -1,5 +1,4 @@
 'use strict'
-const uri = "mongodb+srv://borify:boream@<borify-l3syr.mongodb.net>/test?retryWrites=true&w=majority";
 
 var mongoose = require('mongoose');
 var schema = mongoose.Schema;
@@ -11,6 +10,13 @@ var UserSchema = schema({
   password: String,
   role: String,
   image: String
+}, {
+  toJSON: {
+    transform: function(doc, result) {
+      delete result.password;
+      return result;
+    }
+  }
 });
 
 module.exports = mongoose.model('User', UserSchema);

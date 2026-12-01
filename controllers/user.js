@@ -20,13 +20,16 @@ function saveUser(req, res){
 
   user.name = params.name;
   user.surname = params.surname;
-  user.email = params.email;
-  user.role = 'ROLE_ADMIN';
+  user.email = typeof params.email === 'string' ? params.email.toLowerCase() : undefined;
+  user.role = 'ROLE_USER';
   user.image = 'null';
 
-  if (params.password) {
+  if (typeof params.password === 'string' && params.password) {
     //Ecriptar la contraseña
     bcrypt.hash(params.password, null, null, function(err, hash){
+      if (err) {
+        return res.status(500).send({message: 'Error al guardar el usuario'});
+      }
       user.password = hash;
       if (user.name != null && user.surname != null && user.email != null) {
         //guardar el usuario 
@@ -56,6 +59,10 @@ function loginUser(req, res) {
   var email = params.email;
   var password = params.password;
   
+  if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+    return res.status(400).send({message: 'Introduce el correo y la contraseña'});
+  }
+
   User.findOne({email: email.toLowerCase()}, (err, user) => {
     if(err){
       res.status(500).send({message: 'Error en la peticion'});
@@ -86,9 +93,18 @@ function loginUser(req, res) {
 
 function updateUser(req, res){
   var userId = req.params.id;
-  var update = req.body;
+  var update = {};
+  ['name', 'surname', 'email'].forEach(function(field) {
+    if (typeof req.body[field] === 'string') {
+      update[field] = field === 'email' ? req.body[field].toLowerCase() : req.body[field];
+    }
+  });
 
-  User. findByIdAndUpdate(userId, update, (err, userUpdated) =>{
+  if (Object.keys(update).length === 0) {
+    return res.status(400).send({message: 'No hay campos de perfil válidos'});
+  }
+
+  User.findByIdAndUpdate(userId, {$set: update}, {new: true, runValidators: true}, (err, userUpdated) =>{
     if (err) {
       res.status(500).send({message: 'Error al actulizar el ususario'});
       
@@ -106,13 +122,9 @@ function uploadImage(req, res) {
   var userId = req.params.id;
   var file_name = 'No subido...........';
 
-  if (req.files) {
-    var file_path = req.files.image.path;
-    var file_split = file_path.split('\\');
-    var file_name = file_split[2];
-
-    var ext_split = file_name.split('\.');
-    var file_ext = ext_split[1];
+  if (req.files && req.files.image && req.files.image.path) {
+    file_name = path.basename(req.files.image.path);
+    var file_ext = path.extname(file_name).slice(1).toLowerCase();
     
     if (file_ext == 'png' || file_ext == 'jpg' || file_ext == 'gif') {
       User.findByIdAndUpdate(userId, {image: file_name}, (err, userUpdated) => {
