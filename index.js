@@ -1,12 +1,14 @@
 'use strict'
-//  local connection to db
-// 'mongodb://localhost:27017/borify'
 var mongoose = require('mongoose');
 var app = require('./app');
 var port = process.env.PORT || 3977;
 
+if (!process.env.MONGODB_URI) {
+  throw new Error('MONGODB_URI is required');
+}
+
 mongoose.Promise = global.Promise;
-mongoose.connect('mongodb+srv://borify:boream@borify-l3syr.mongodb.net/borify-db?retryWrites=true&w=majority', 
+mongoose.connect(process.env.MONGODB_URI,
   { useNewUrlParser: true, useUnifiedTopology: true, useFindAndModify: false}, (err, res) => {
   if (err){
     throw err;
